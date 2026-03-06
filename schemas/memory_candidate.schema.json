@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://minkyeong-os/schemas/memory_candidate.schema.json",
+  "title": "MemoryCandidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "candidate_id",
+    "source",
+    "candidate_type",
+    "participants",
+    "context_tags",
+    "evidence",
+    "scores",
+    "risk_reasons"
+  ],
+  "properties": {
+    "candidate_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "source": {
+      "type": "string",
+      "enum": ["graph", "episode_index", "fts_embedding"]
+    },
+    "candidate_type": {
+      "type": "string",
+      "enum": ["episode", "edge"]
+    },
+    "episode_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "edge_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "participants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "time_range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": {"type": "string", "format": "date-time"},
+        "end": {"type": "string", "format": "date-time"}
+      }
+    },
+    "context_tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "affect_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "relationship_temperature": {
+          "type": "string",
+          "enum": ["warm", "neutral", "cool"]
+        },
+        "traces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "intensity"],
+            "properties": {
+              "type": {"type": "string", "minLength": 1},
+              "intensity": {"type": "number", "minimum": 0, "maximum": 1}
+            }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["event_id", "confidence"],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["S_entity", "S_time", "S_affect", "S_goal", "S_risk", "score"],
+      "properties": {
+        "S_entity": {"type": "number", "minimum": 0, "maximum": 1},
+        "S_time": {"type": "number", "minimum": 0, "maximum": 1},
+        "S_affect": {"type": "number", "minimum": 0, "maximum": 1},
+        "S_goal": {"type": "number", "minimum": 0, "maximum": 1},
+        "S_risk": {"type": "number", "minimum": 0, "maximum": 1},
+        "score": {"type": "number", "minimum": -1, "maximum": 1}
+      }
+    },
+    "risk_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "participant_mismatch",
+          "privacy_sensitive",
+          "stale_memory",
+          "conflict_trigger",
+          "ambiguity_high",
+          "goal_mismatch"
+        ]
+      },
+      "uniqueItems": true
+    }
+  },
+  "oneOf": [
+    {
+      "required": ["episode_id"],
+      "not": {"required": ["edge_id"]}
+    },
+    {
+      "required": ["edge_id"],
+      "not": {"required": ["episode_id"]}
+    }
+  ]
+}

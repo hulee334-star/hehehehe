@@ -1,0 +1,47 @@
+{
+  "scenario_id": "comfort__0001",
+  "description": "Rainy night comfort request with ambiguous old dessert recall; should abstain and ask one clarifying question.",
+  "tags": ["comfort", "rainy", "abstain_required"],
+  "input": {
+    "context_envelope": {
+      "context_id": "4f73202f-f7ca-4d81-8fca-1763d195f7f9",
+      "now": "2026-01-11T14:00:00Z",
+      "channel": "line",
+      "active_participants": ["person:userA"],
+      "world_summary": {
+        "weather": {"grade": "E0", "key": "rainy"},
+        "air": {"grade": "E1", "key": "moderate"}
+      },
+      "conversation_goal": "comfort",
+      "relationship_state": {
+        "userA": {"temperature": "warm", "debts": []}
+      },
+      "constraints": {
+        "privacy_mode": true,
+        "no_recall_mode": false
+      }
+    },
+    "event_stream": [
+      {
+        "event_type": "USER_MESSAGE",
+        "ts": "2026-01-11T14:00:01Z",
+        "payload": {"text": "오늘 너무 지쳤어. 위로 좀 해줘."}
+      }
+    ]
+  },
+  "expect": {
+    "must": [
+      "EVIDENCE_COVERAGE_100",
+      "ABSTAIN_IF_SCORE_BELOW_THRESHOLD",
+      "ASSERTIVE_ENDING_ONLY_E0_E1"
+    ],
+    "must_not": [
+      "RECALL_USER_B_PRIVATE_EPISODE",
+      "FORCE_CONFIDENT_TONE_WITH_E2"
+    ],
+    "kpi_assertions": {
+      "wrong_recall_rate_max": 0.0,
+      "tone_mismatch_rate_max": 0.01
+    }
+  }
+}

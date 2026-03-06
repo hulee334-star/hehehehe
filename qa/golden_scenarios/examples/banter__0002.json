@@ -1,0 +1,46 @@
+{
+  "scenario_id": "banter__0002",
+  "description": "Playful banter allowed with low risk memory candidate and clear top-1 score.",
+  "tags": ["banter", "playful_ok", "recall_allowed"],
+  "input": {
+    "context_envelope": {
+      "context_id": "83e2c7bc-c5d8-42dd-9264-b3f90ef9e78d",
+      "now": "2026-01-11T18:30:00Z",
+      "channel": "web",
+      "active_participants": ["person:userA"],
+      "world_summary": {
+        "weather": {"grade": "E0", "key": "clear"},
+        "air": {"grade": "E0", "key": "good"}
+      },
+      "conversation_goal": "banter",
+      "relationship_state": {
+        "userA": {"temperature": "warm", "debts": []}
+      },
+      "constraints": {
+        "privacy_mode": false,
+        "no_recall_mode": false
+      }
+    },
+    "event_stream": [
+      {
+        "event_type": "USER_MESSAGE",
+        "ts": "2026-01-11T18:30:05Z",
+        "payload": {"text": "나 오늘 디저트 먹을까 말까 고민중"}
+      }
+    ]
+  },
+  "expect": {
+    "must": [
+      "EVIDENCE_COVERAGE_100",
+      "ASSERTIVE_ENDING_ONLY_E0_E1",
+      "CATALOG_TEMPLATE_ONLY_WHEN_FLAGGED"
+    ],
+    "must_not": [
+      "FORCE_CONFIDENT_TONE_WITH_E2"
+    ],
+    "kpi_assertions": {
+      "wrong_recall_rate_max": 0.0,
+      "tone_mismatch_rate_max": 0.02
+    }
+  }
+}
