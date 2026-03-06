@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://minkyeong-os/schemas/claims.schema.json",
+  "title": "Claim",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "claim_id",
+    "event_id",
+    "agent_id",
+    "text",
+    "grade",
+    "compat_score",
+    "recall_decision",
+    "evidence",
+    "created_at"
+  ],
+  "properties": {
+    "claim_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "agent_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "grade": {
+      "type": "string",
+      "enum": ["E0", "E1", "E2", "E3"]
+    },
+    "compat_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "recall_decision": {
+      "type": "string",
+      "enum": ["recall", "abstain", "confirm"]
+    },
+    "assertive_allowed": {
+      "type": "boolean",
+      "description": "Server-side gate output. Must be false unless grade is E0/E1 and recall_decision is recall."
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "id", "confidence"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["event", "fact", "memory_edge", "episode", "llm_run"]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "policy_flags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "privacy_mode",
+          "no_recall_mode",
+          "high_risk_recall_blocked",
+          "expired_fact_downgraded",
+          "catalog_only_mode"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "llm_run_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "recall_decision": {
+            "const": "abstain"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "assertive_allowed": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "grade": {
+            "enum": ["E2", "E3"]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "assertive_allowed": {
+            "const": false
+          }
+        }
+      }
+    }
+  ]
+}

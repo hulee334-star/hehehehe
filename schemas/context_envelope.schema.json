@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://minkyeong-os/schemas/context_envelope.schema.json",
+  "title": "ContextEnvelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "context_id",
+    "now",
+    "channel",
+    "active_participants",
+    "world_summary",
+    "conversation_goal",
+    "relationship_state",
+    "constraints"
+  ],
+  "properties": {
+    "context_id": {"type": "string", "format": "uuid"},
+    "now": {"type": "string", "format": "date-time"},
+    "channel": {"type": "string", "enum": ["web", "line", "internal"]},
+    "active_participants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "current_place": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lat": {"type": "number", "minimum": -90, "maximum": 90},
+        "lon": {"type": "number", "minimum": -180, "maximum": 180},
+        "place_entity_id": {"type": "string", "minLength": 1}
+      }
+    },
+    "world_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["weather", "air"],
+      "properties": {
+        "weather": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["grade", "key"],
+          "properties": {
+            "grade": {"type": "string", "enum": ["E0", "E1", "E2", "E3"]},
+            "key": {"type": "string", "enum": ["rainy", "clear", "cold", "hot", "unknown"]}
+          }
+        },
+        "air": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["grade", "key"],
+          "properties": {
+            "grade": {"type": "string", "enum": ["E0", "E1", "E2", "E3"]},
+            "key": {"type": "string", "enum": ["good", "moderate", "bad", "very_bad", "unknown"]}
+          }
+        }
+      }
+    },
+    "conversation_goal": {
+      "type": "string",
+      "enum": ["comfort", "banter", "serious", "apology", "planning", "smalltalk"]
+    },
+    "agent_traces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "intensity", "expires_at"],
+        "properties": {
+          "type": {"type": "string", "minLength": 1},
+          "intensity": {"type": "number", "minimum": 0, "maximum": 1},
+          "expires_at": {"type": "string", "format": "date-time"}
+        }
+      }
+    },
+    "relationship_state": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["temperature", "debts"],
+        "properties": {
+          "temperature": {"type": "string", "enum": ["warm", "neutral", "cool"]},
+          "debts": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "recent_topics": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["privacy_mode", "no_recall_mode"],
+      "properties": {
+        "privacy_mode": {"type": "boolean"},
+        "no_recall_mode": {"type": "boolean"}
+      }
+    }
+  }
+}
